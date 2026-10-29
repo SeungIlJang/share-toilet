@@ -16,6 +16,8 @@ final class ToiletStoreUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 30), .completed, "Search should become available after data loading")
         field.tap()
         field.typeText(text)
+        let done = app.toolbars.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "완료", "Done")).firstMatch
+        if done.waitForExistence(timeout: 2) { done.tap() }
         let hideKeyboard = app.keyboards.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "키보드 가리기", "Hide keyboard")).firstMatch
         if hideKeyboard.exists { hideKeyboard.tap() }
         app.webViews.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
@@ -98,6 +100,30 @@ final class ToiletStoreUITests: XCTestCase {
         XCTAssertTrue(summary.waitForExistence(timeout: 45), "Live walking service must return a route distance and duration")
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "toilet-calculated-route"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testExternalNavigationWebFallback() {
+        search("서울시청")
+        let place = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "서울시청 본관 B1층 시민청 출입구")).firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 15))
+        place.tap()
+        let navigation = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "길찾기")).firstMatch
+        XCTAssertTrue(navigation.waitForExistence(timeout: 15))
+        navigation.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "Uninstalled Naver Maps should offer installation before the web fallback")
+        let cancel = alert.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "취소", "Cancel")).firstMatch
+        XCTAssertTrue(cancel.exists)
+        cancel.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        let foreground = XCTNSPredicateExpectation(predicate: NSPredicate(format: "state == %d", XCUIApplication.State.runningForeground.rawValue), object: safari)
+        XCTAssertEqual(XCTWaiter.wait(for: [foreground], timeout: 20), .completed, "Declining installation should open the map website in Safari")
+        let destination = safari.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "서울시청 본관")).firstMatch
+        XCTAssertTrue(destination.waitForExistence(timeout: 45), "The external Naver page must render the intended destination, not only launch Safari")
+        let shot = XCTAttachment(screenshot: safari.screenshot())
+        shot.name = "toilet-external-navigation-web-fallback"
         shot.lifetime = .keepAlways
         add(shot)
     }
