@@ -60,4 +60,45 @@ final class ToiletStoreUITests: XCTestCase {
         routeShot.lifetime = .keepAlways
         add(routeShot)
     }
+
+    func testRouteCalculationAndLocalStatusPersistence() {
+        search("서울시청")
+        if app.buttons["목록 펼치기"].exists { app.buttons["목록 펼치기"].tap() }
+        let firstName = "서울시청 본관 B1층 시민청 출입구"
+        let first = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", firstName)).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 15))
+        first.tap()
+        if app.buttons["목록 접기"].exists { app.buttons["목록 접기"].tap() }
+        let available = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "사용가능")).firstMatch
+        XCTAssertTrue(available.waitForExistence(timeout: 15))
+        if !available.label.contains("1") { available.tap() }
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 30))
+        search("서울시청")
+        if app.buttons["목록 펼치기"].exists { app.buttons["목록 펼치기"].tap() }
+        app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", firstName)).firstMatch.tap()
+        if app.buttons["목록 접기"].exists { app.buttons["목록 접기"].tap() }
+        let saved = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "사용가능")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 15))
+        XCTAssertTrue(saved.label.contains("1"), "Local status must survive a process restart")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "경로추가")).firstMatch.tap()
+        if app.buttons["목록 펼치기"].exists { app.buttons["목록 펼치기"].tap() }
+        let second = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "서울시청 서소문청사 1층 로비")).firstMatch
+        XCTAssertTrue(second.waitForExistence(timeout: 15))
+        second.tap()
+        if app.buttons["목록 접기"].exists { app.buttons["목록 접기"].tap() }
+        let secondRoute = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "경로추가")).firstMatch
+        XCTAssertTrue(secondRoute.waitForExistence(timeout: 15))
+        secondRoute.tap()
+        let show = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "경로보기")).firstMatch
+        XCTAssertTrue(show.isEnabled)
+        show.tap()
+        let summary = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "총 ", "도보 약")).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 45), "Live walking service must return a route distance and duration")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "toilet-calculated-route"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 }
