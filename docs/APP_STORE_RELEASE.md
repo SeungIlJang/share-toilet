@@ -26,11 +26,11 @@ Location privacy declarations are a candidate, not a published App Store privacy
 - iOS simulator build: passed.
 - `ToiletStoreQA/testRegionalSearchAndPanel`: passed (363.038 seconds); regional results, panel and support link verified.
 - Simulator location callback returns correctly; bundled toilet data fallback works.
-- **Map rendering failed:** Naver JS API reports error 500 for `capacitor://localhost`; map remains blank. Ncloud application/origin inspection awaits owner login. Do not call it resolved or use blank-map screenshots as Store assets.
-- Map-selection/route UI test exists but has not passed/run after the map failure. Physical iPhone toilet interactions and iPad layout remain unverified.
+- **Simulator map rendering repaired October 29:** Naver JS HTTP requests from the Capacitor custom scheme require domain-scoped ATS exceptions. Current iPhone simulator screenshot confirms tiles and markers; details below. Physical/iPad verification remains open.
+- Map selection / route-control UI test passed October 29 (1/1,20.604s). Actual route calculation, external navigation, physical iPhone interactions and iPad layout remain unverified.
 - Candidate archive `release/share-toilet-ios-appstore-20261028/ShareToilet-1.0-1-candidate.xcarchive`: archive succeeded, **not release-ready**.
 - Distribution export failed with No Accounts. No toilet IPA uploaded, review submitted or public launch performed.
-- Store description, privacy, screenshots, supported-device validation, pricing and territory configuration remain to be completed after the record exists. Review contact phone is already in the private water release draft; reuse only its contact fields, not its product-specific notes.
+- Version description, keywords, support URL, copyright and review contact/notes saved and read back October29. App-information subtitle/category/age rating, privacy, screenshots, supported-device validation, pricing and territory gates remain.
 
 ## Signing workflow and account-loss prevention
 
