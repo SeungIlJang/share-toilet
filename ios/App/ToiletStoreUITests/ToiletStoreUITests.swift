@@ -12,9 +12,12 @@ final class ToiletStoreUITests: XCTestCase {
 
     private func search(_ text: String) {
         let field = app.webViews.textFields.firstMatch
-        XCTAssertTrue(field.isEnabled)
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 30), .completed, "Search should become available after data loading")
         field.tap()
         field.typeText(text)
+        let hideKeyboard = app.keyboards.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "키보드 가리기", "Hide keyboard")).firstMatch
+        if hideKeyboard.exists { hideKeyboard.tap() }
         app.webViews.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
     }
 
@@ -40,7 +43,21 @@ final class ToiletStoreUITests: XCTestCase {
         let route = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "경로추가")).firstMatch
         XCTAssertTrue(route.waitForExistence(timeout: 20), "A rendered map must open the selected facility's information card")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "사용가능")).firstMatch.exists)
+        let headingVisible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            self.app.webViews.staticTexts.matching(NSPredicate(format: "label == %@", "서울시청 본관 B1층 시민청 출입구")).allElementsBoundByIndex.contains {
+                $0.frame.minY >= self.app.frame.minY + 24 && $0.frame.maxY < route.frame.minY
+            }
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [headingVisible], timeout: 10), .completed, "Facility heading must remain visible above its route controls")
+        let selectionShot = XCTAttachment(screenshot: app.screenshot())
+        selectionShot.name = "toilet-facility-details"
+        selectionShot.lifetime = .keepAlways
+        add(selectionShot)
         route.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "경로보기")).firstMatch.waitForExistence(timeout: 10))
+        let routeShot = XCTAttachment(screenshot: app.screenshot())
+        routeShot.name = "toilet-route-stop"
+        routeShot.lifetime = .keepAlways
+        add(routeShot)
     }
 }
