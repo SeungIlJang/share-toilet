@@ -163,8 +163,8 @@ const showInfoWindow = (markerId) => {
     infoWindows.value[markerId].open(map.value, markers.value[markerId]);
     updateSelectedStyles(markerId);
 
-    // 해당 마커가 보이도록 지도 이동 (현재 줌 레벨 유지)
-    smoothMoveMap(markers.value[markerId].getPosition());
+    // InfoWindow auto-pan keeps the complete card in view; centering the marker
+    // again here would override that correction and clip tall cards on iPhone.
   }
 };
 
@@ -178,6 +178,9 @@ watch(() => props.selectedId, (newId) => {
 // center prop 변경 감지 수정
 watch(() => props.center, (newCenter) => {
   if (newCenter && map.value) {
+    // A list selection updates center and selectedId together. Let the SDK's
+    // info-window auto-pan own that movement instead of racing a second pan.
+    if (props.selectedId && mapInitialized.value) return;
     const position = new naver.maps.LatLng(newCenter.latitude, newCenter.longitude);
     smoothMoveMap(position, 15); // 검색 결과로 이동할 때만 줌 레벨 지정
 
@@ -356,6 +359,7 @@ const createMarkers = () => {
       content: buildInfoContent(location),
       zIndex: 150,
       anchorSkew: true,
+      disableAutoPan: false,
       maxWidth: 260
     });
 
