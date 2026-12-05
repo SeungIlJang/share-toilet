@@ -120,3 +120,8 @@ Final readback for this continuation: TestFlight version1.0 now lists **build2 /
 - 플러그인 6.2.0 이 UMP 2.x Swift API 를 써서 `Podfile` 에 `GoogleUserMessagingPlatform ~> 2.7` 고정(3.x 는 컴파일 실패).
 - 검증: Node 테스트 7/7, iPhone 14 시뮬레이터 Debug 빌드에서 `VITE_ADMOB_TEST=true` 번들로 테스트 배너 표시 확인. 운영 광고 단위로는 요청하지 않았다.
 - 남은 일: ATT(추적 허용) 프롬프트는 넣지 않았다. App Store Connect 의 App Privacy(현재 "광고 SDK 없음" 기준으로 게시됨)와 `PrivacyInfo.xcprivacy` 를 광고 데이터 수집에 맞게 갱신, build 3 업로드, 출시 후 AdMob 앱에 App Store 연결 + app-ads.txt 확인.
+- 12-06 추가 확인: App Store Connect 에서 **1.0(2) 는 "배포 준비됨"(승인·출시 상태)**. 따라서 광고 빌드는 1.0 build 3 이 아니라 **1.1 (build 3)** 으로 올린다. ATT 프롬프트는 넣지 않기로 소유자가 결정(추적 안 함 선언 유지).
+- App Privacy 는 **변경하지 않고 보류**. ASC 편집 화면이 "앱이 현재 App Store 에서 제공되는 경우 해당 버전에서 수집되는 데이터만 반영"하라고 명시하고, 출시된 1.0 에는 광고 SDK 가 없다. 1.1 출시 시점에 SDK 매니페스트 기준으로 추가할 항목: 대략적인 위치, 기기 ID, 제품 상호 작용, 광고 데이터, 충돌 데이터, 실적 데이터, 기타 진단 데이터(목적: 타사 광고·자사 광고·분석). 앱 자체 `PrivacyInfo.xcprivacy` 는 그대로 두고 Google SDK 가 자체 매니페스트를 포함한다(11.3.0).
+- 아카이브 `ShareToilet-1.1-3-admob-dec06.xcarchive` ARCHIVE SUCCEEDED. 버전 1.1/빌드 3, GADApplicationIdentifier, iOS 운영 배너 ID, 정적 링크된 Google Mobile Ads, 팀 서명 확인. **업로드는 실패**: `exportArchive Failed to Use Accounts` (Xcode Apple 계정 세션 문제). 소유자가 Xcode > Settings > Apple Accounts 에서 계정을 다시 확인한 뒤 같은 아카이브로 재시도한다.
+- 시뮬레이터(iPhone 14, iOS 26.3, Intel)의 한글 `?` 깨짐은 Safari 에서도 동일 — 앱 문제가 아닌 시뮬레이터 런타임 문제.
+
