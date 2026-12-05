@@ -11,6 +11,7 @@ install! 'cocoapods', :disable_input_output_paths => true
 def capacitor_pods
   pod 'Capacitor', :path => '../../node_modules/@capacitor/ios'
   pod 'CapacitorCordova', :path => '../../node_modules/@capacitor/ios'
+  pod 'CapacitorCommunityAdmob', :path => '../../node_modules/@capacitor-community/admob'
   pod 'CapacitorAppLauncher', :path => '../../node_modules/@capacitor/app-launcher'
   pod 'CapacitorFilesystem', :path => '../../node_modules/@capacitor/filesystem'
   pod 'CapacitorGeolocation', :path => '../../node_modules/@capacitor/geolocation'
@@ -18,7 +19,9 @@ end
 
 target 'App' do
   capacitor_pods
-  # Add your Pods here
+  # @capacitor-community/admob 6.2.0 은 UMP 2.x Swift API(UMPConsentStatus 등)를 쓴다.
+  # UMP 3.x 는 이름이 바뀌어 컴파일되지 않으므로 2.x 로 고정한다.
+  pod 'GoogleUserMessagingPlatform', '~> 2.7'
 end
 
 post_install do |installer|

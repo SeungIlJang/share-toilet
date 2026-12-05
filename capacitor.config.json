@@ -18,6 +18,7 @@
   },
   "ios": {
     "includePlugins": [
+      "@capacitor-community/admob",
       "@capacitor/app-launcher",
       "@capacitor/filesystem",
       "@capacitor/geolocation"
