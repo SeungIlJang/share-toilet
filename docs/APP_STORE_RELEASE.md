@@ -125,4 +125,7 @@ Final readback for this continuation: TestFlight version1.0 now lists **build2 /
 - 아카이브 `ShareToilet-1.1-3-admob-dec06.xcarchive` ARCHIVE SUCCEEDED. 버전 1.1/빌드 3, GADApplicationIdentifier, iOS 운영 배너 ID, 정적 링크된 Google Mobile Ads, 팀 서명 확인. **업로드는 실패**: `exportArchive Failed to Use Accounts` (Xcode Apple 계정 세션 문제). 소유자가 Xcode > Settings > Apple Accounts 에서 계정을 다시 확인한 뒤 같은 아카이브로 재시도한다.
 - 시뮬레이터(iPhone 14, iOS 26.3, Intel)의 한글 `?` 깨짐은 Safari 에서도 동일 — 앱 문제가 아닌 시뮬레이터 런타임 문제.
 - 12-06 08:14 업로드 완료: 명령줄 `exportArchive` 는 재시도에도 `Failed to Use Accounts`(xcodebuild 가 GUI 계정을 못 읽음)라 **Xcode Organizer > Distribute App > App Store Connect** 로 같은 아카이브를 업로드. 결과 "Uploaded with warnings" — 경고는 SDK 버전 안내 1건(iOS 26.2 SDK 빌드, 2027년 4월부터 iOS 27 SDK/Xcode 27 필요). TestFlight 에 버전 1.1 트레인 생성 확인, 빌드는 처리 중. 1.1 버전 레코드 생성·빌드 선택·심사 제출·App Privacy 갱신은 아직 하지 않음.
+- 12-06 08:28 **1.1 (3) 심사 제출 완료** — 상태 "심사 대기 중". 이것은 제출이지 승인·출시가 아니다. 버전 1.1 생성, 업데이트 문구 "화면 하단에 배너 광고가 추가되었습니다.", 빌드 3 선택, 출시 방식은 기존값(승인 후 자동 출시) 유지. 심사 메모는 1.0 내용 그대로.
+- App Privacy 를 제출 직전에 게시(승인 후 자동 출시라 라벨이 먼저 맞아야 함; 출시 전 며칠은 1.0 기준으로 과다 공개 상태). 추가 7종 모두 추적 "아니요". 대략적인 위치·기기 ID·제품 상호 작용·광고 데이터 = 타사 광고+분석, 신원에 연결됨. 충돌 데이터 = 분석, 연결 안 됨. 실적 데이터·기타 진단 데이터 = 타사 광고+분석, 연결 안 됨. 기존 정확한 위치(앱 기능, 연결 안 됨)는 그대로. Google SDK 매니페스트의 "개발자 광고" 목적과 기기 ID tracking=true 는 반영하지 않았다(ATT 미사용, 자사 광고 없음) — 소유자 검토 필요.
+- 승인·출시 후 할 일: AdMob 앱에 App Store(6828007172) 연결, app-ads.txt 확인.
 
