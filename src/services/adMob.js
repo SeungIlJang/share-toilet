@@ -8,14 +8,30 @@ import {
   MaxAdContentRating,
 } from '@capacitor-community/admob'
 
-const TEST_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111'
-const PRODUCTION_BANNER_ID = 'ca-app-pub-9017259597860535/1002068317'
+// 플랫폼마다 AdMob 앱·광고 단위가 따로다. iOS 앱 ID(ca-app-pub-9017259597860535~3835688558)는
+// ios/App/App/Info.plist 의 GADApplicationIdentifier 에 들어 있다.
+const BANNER_IDS = {
+  android: {
+    test: 'ca-app-pub-3940256099942544/6300978111',
+    production: 'ca-app-pub-9017259597860535/1002068317',
+  },
+  ios: {
+    test: 'ca-app-pub-3940256099942544/2934735716',
+    production: 'ca-app-pub-9017259597860535/6381960848',
+  },
+}
 const RESERVED_BANNER_HEIGHT = 60
-const isAndroidApp = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android'
+const platform = Capacitor.getPlatform()
+const platformBannerIds = BANNER_IDS[platform]
+const isAdPlatform = () => Capacitor.isNativePlatform() && Boolean(platformBannerIds)
 const liveAdsEnabled = import.meta.env.VITE_ADMOB_LIVE !== 'false'
 const testAdsEnabled = import.meta.env.DEV || import.meta.env.VITE_ADMOB_TEST === 'true'
-const configuredBannerId = import.meta.env.VITE_ADMOB_BANNER_ID || PRODUCTION_BANNER_ID
-const bannerId = liveAdsEnabled ? configuredBannerId : TEST_BANNER_ID
+// VITE_ADMOB_BANNER_ID 는 Android 광고 단위 덮어쓰기용이다. iOS 는 VITE_ADMOB_IOS_BANNER_ID 를 쓴다.
+const bannerIdOverride = platform === 'ios'
+  ? import.meta.env.VITE_ADMOB_IOS_BANNER_ID
+  : import.meta.env.VITE_ADMOB_BANNER_ID
+const configuredBannerId = bannerIdOverride || platformBannerIds?.production
+const bannerId = liveAdsEnabled ? configuredBannerId : platformBannerIds?.test
 // 광고 재개 (2026-12-04). 2026-11-03 ~ 12-04 동안 AdMob 계정이 무효 트래픽으로 정지돼
 // 광고 요청 자체를 끊어 뒀다. 12-04 에 AdSense 폴리시 센터가 "No current issues" 로 바뀌고
 // AdMob 콘솔도 리다이렉트 없이 열리는 것을 확인한 뒤 되살렸다(UMP 동의 메시지 1건 활성 확인).
@@ -66,7 +82,7 @@ const setBannerSpace = (height = 0) => {
 }
 
 export const initializeAdMob = async () => {
-  if (!isAndroidApp()) {
+  if (!isAdPlatform()) {
     emitAdMobStatus('unsupported', '웹 환경에서는 AdMob을 실행하지 않습니다.', 'muted')
     return
   }
@@ -126,12 +142,14 @@ export const initializeAdMob = async () => {
         emitAdMobStatus('banner-failed', `배너 광고 로드 실패 · ${describeError(error)}`, 'error')
       },
     )
-    emitAdMobStatus('banner-request', `배너 광고 요청 중… · 하단 안전영역 ${bottomInset}px · margin ${bottomInset}`)
+    // iOS 플러그인은 배너를 safe area 안쪽에 고정하므로 margin 을 더하면 이중으로 뜬다.
+    const bannerMargin = platform === 'ios' ? 0 : bottomInset
+    emitAdMobStatus('banner-request', `배너 광고 요청 중… · 하단 안전영역 ${bottomInset}px · margin ${bannerMargin}`)
     await AdMob.showBanner({
       adId: bannerId,
       adSize: BannerAdSize.ADAPTIVE_BANNER,
       position: BannerAdPosition.BOTTOM_CENTER,
-      margin: bottomInset,
+      margin: bannerMargin,
       isTesting: testAdsEnabled,
     })
     initialized = true

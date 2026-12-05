@@ -113,3 +113,10 @@ Final readback for this continuation: TestFlight version1.0 now lists **build2 /
 - Added missing-Naver-app navigation coverage: tap actual 길찾기, inspect installation-confirmation alert, choose Cancel, require Safari foreground **and intended destination rendered**. `/tmp/toilet-external-navigation-rendered-oct29.xcresult`: actual **1/1 passed**; screenshot shows Naver quick-directions web UI with the intended City Hall facility as destination. This verifies the website fallback, not the installed Naver app branch.
 - Initial separate navigation run logged TEST SUCCEEDED but executed **0 tests**; excluded it from acceptance. Removing only the release-owned simulator UI-test runner (not the app or its data) and rerunning made the new test discoverable (1/1). Always check xcresult `totalTestCount`/`passedTests`, not only the terminal success banner.
 - Passing/failed results and rendered screenshots retained under ignored `acceptance-oct29/`; development device export/verification under `device-build2-export-oct29/`. Learned keyboard procedure patched in mobile-map-interactions. Remaining gate: owner chooses physical iPhone permission and confirms/permits actual map+marker+facility-card interaction. Store remains **1.0(2) Ready for Review**, final Submit for Review not clicked.
+
+## 2026-12-06 — AdMob iOS 적용 (스토어 build 2 이후 변경, 새 빌드 필요)
+- AdMob 콘솔에 iOS 앱 **모두의 공중화장실** 생성(스토어 미연결 상태). 앱 ID `ca-app-pub-9017259597860535~3835688558`, 배너 광고 단위 `ios_banner_bottom` = `ca-app-pub-9017259597860535/6381960848`.
+- `capacitor.config.json` iOS allowlist 에 `@capacitor-community/admob` 추가, `Info.plist` 에 `GADApplicationIdentifier` + Google 공식 SKAdNetwork ID 50개 추가, `src/services/adMob.js` 를 플랫폼별 광고 단위로 분기(iOS 는 배너 margin 0).
+- 플러그인 6.2.0 이 UMP 2.x Swift API 를 써서 `Podfile` 에 `GoogleUserMessagingPlatform ~> 2.7` 고정(3.x 는 컴파일 실패).
+- 검증: Node 테스트 7/7, iPhone 14 시뮬레이터 Debug 빌드에서 `VITE_ADMOB_TEST=true` 번들로 테스트 배너 표시 확인. 운영 광고 단위로는 요청하지 않았다.
+- 남은 일: ATT(추적 허용) 프롬프트는 넣지 않았다. App Store Connect 의 App Privacy(현재 "광고 SDK 없음" 기준으로 게시됨)와 `PrivacyInfo.xcprivacy` 를 광고 데이터 수집에 맞게 갱신, build 3 업로드, 출시 후 AdMob 앱에 App Store 연결 + app-ads.txt 확인.
