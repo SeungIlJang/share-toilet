@@ -5,7 +5,7 @@ import { toiletsData } from './assets/data.js';
 import { getCurrentPosition } from './utils/geolocation.js';
 import { loadStatus, saveStatus } from './utils/statusStore.js';
 import { CAR_CAMPING_OPTIONS, withCarCampingInfo } from './utils/carCamping.js';
-import { ADMOB_STATUS_EVENT, initializeAdMob } from './services/adMob.js';
+import { ADMOB_STATUS_EVENT, initializeAdMob, noteStatusVote, onInfoWindowClosed } from './services/adMob.js';
 import { matchesToiletSearch } from './utils/toiletSearch.js';
 
 // 화장실 상태 옵션 (사용자 표시, 파일로 저장)
@@ -48,6 +48,7 @@ const voteStatus = ({ id, status }) => {
   else next[id] = { counts, my };
   toiletStatus.value = next;
   saveStatus(next);
+  noteStatusVote(my); // 취소(null)면 광고 차례도 함께 취소된다
 };
 
 // 목록 배지용: 내가 누른(최근) 상태 옵션 + 카운트
@@ -512,6 +513,7 @@ onUnmounted(() => {
         :status-options="STATUS_OPTIONS"
         @region-changed="handleRegionChanged"
         @map-tap="handleMapTap"
+        @info-closed="onInfoWindowClosed"
         @set-status="voteStatus"
       />
     </div>
@@ -629,7 +631,8 @@ onUnmounted(() => {
 <style scoped>
 .container {
   position: fixed;
-  inset: 0 0 var(--admob-banner-height, 0px);
+  /* 배너가 없어졌으므로 제스처 바 높이만큼만 띄운다. */
+  inset: 0 0 env(safe-area-inset-bottom, 0px);
   display: flex;
   flex-direction: column;
   -webkit-user-select: none;

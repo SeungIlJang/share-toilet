@@ -29,7 +29,7 @@ const props = defineProps({
 });
 
 // 지도 영역 변경(드래그/줌) 시 현재 지도 중심을 부모로 전달
-const emit = defineEmits(['region-changed', 'map-tap', 'set-status']);
+const emit = defineEmits(['region-changed', 'map-tap', 'set-status', 'info-closed']);
 
 // 화장실 id 의 내가 선택한 상태
 const statusKeyFor = (id) => (
@@ -302,6 +302,7 @@ const toggleInfoWindow = (id) => {
   if (infoWindows.value[id] && infoWindows.value[id].getMap()) {
     infoWindows.value[id].close();
     updateSelectedStyles(null);
+    emit('info-closed');
   } else {
     showInfoWindow(id);
   }
@@ -314,9 +315,12 @@ const closeInfoWindows = () => {
 };
 
 const handleMapTap = () => {
+  // 사용자가 열려 있던 정보창을 직접 닫은 경우에만 알린다(전면 광고 노출 시점).
+  const wasOpen = Object.values(infoWindows.value).some((info) => info.getMap());
   closeInfoWindows();
   dismissKeyboard();
   emit('map-tap');
+  if (wasOpen) emit('info-closed');
 };
 
 // 마커 생성 함수 분리
